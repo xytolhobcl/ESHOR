@@ -1,0 +1,211 @@
+<!DOCTYPE html>
+<html lang="pt-PT">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>ESCHER — 6 Faces 15×15</title>
+  <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+
+<!-- ===================== LOBBY ===================== -->
+<section id="lobby">
+  <div class="lobby-card">
+    <h1>ESCHER <small>6 faces · 15×15</small></h1>
+    <p class="tag">Palavras em português sobre um cubo. As palavras podem dobrar uma aresta.</p>
+
+    <div class="tabs" role="tablist">
+      <button class="tab active" data-tab="local">Mesmo ecrã</button>
+      <button class="tab" data-tab="host">Criar sala online</button>
+      <button class="tab" data-tab="join">Entrar numa sala</button>
+    </div>
+
+    <div class="tabpane" data-pane="local">
+      <div class="row2">
+        <label>Jogador 1 <input id="lName1" maxlength="16" value="Jogador 1"></label>
+        <label>Jogador 2 <input id="lName2" maxlength="16" value="Jogador 2"></label>
+      </div>
+      <label class="check"><input type="checkbox" id="lHide" checked> Esconder as letras entre turnos</label>
+    </div>
+
+    <div class="tabpane" data-pane="host" hidden>
+      <label>O teu nome <input id="hName" maxlength="16" value="Anfitrião"></label>
+      <p class="hint">Recebes um código de sala para dar ao teu amigo. Ligação direta entre browsers (precisa de internet).</p>
+    </div>
+
+    <div class="tabpane" data-pane="join" hidden>
+      <div class="row2">
+        <label>O teu nome <input id="jName" maxlength="16" value="Convidado"></label>
+        <label>Código da sala <input id="jCode" maxlength="5" placeholder="ABCDE" class="code-input"></label>
+      </div>
+      <p class="hint">As regras são definidas por quem cria a sala.</p>
+    </div>
+
+    <fieldset id="cfgBox">
+      <legend>Regras</legend>
+      <div class="row2">
+        <label>Validação
+          <select id="cValidation">
+            <option value="auto">Automática (dicionário)</option>
+            <option value="challenge">Modo desafio (contestar)</option>
+            <option value="free">Livre (sem verificação)</option>
+          </select>
+        </label>
+        <label>Valor das letras
+          <select id="cLetters">
+            <option value="simple">1 ponto por letra</option>
+            <option value="weighted">Tabela ponderada</option>
+          </select>
+        </label>
+        <label>Tamanho do cesto
+          <select id="cBag">
+            <option value="1">Normal (117 letras)</option>
+            <option value="2">Grande (234 letras)</option>
+            <option value="3">Enorme (351 letras)</option>
+          </select>
+        </label>
+        <label>Limite de pontos <input id="cTarget" type="number" min="0" step="10" value="0" title="0 = sem limite"></label>
+        <label>Limite de rondas <input id="cRounds" type="number" min="0" value="0" title="0 = sem limite"></label>
+      </div>
+    </fieldset>
+
+    <div class="lobby-actions">
+      <button id="btnStart" class="primary">Começar partida</button>
+      <button id="btnResume" hidden>Continuar partida guardada</button>
+    </div>
+    <div id="lobbyStatus" class="status"></div>
+    <div id="dictStatus" class="hint">A carregar dicionário…</div>
+    <button class="link" id="btnRules1">Como se joga?</button>
+  </div>
+</section>
+
+<!-- ===================== JOGO ===================== -->
+<section id="game" hidden>
+  <header>
+    <div class="brand">ESCHER</div>
+    <div id="players" class="players"></div>
+    <div class="meta">
+      <span id="mBag" title="Letras no cesto"></span>
+      <span id="mRound"></span>
+      <span id="mMode"></span>
+      <span id="mNet"></span>
+    </div>
+    <div class="hdr-actions">
+      <button id="btnRules2" class="ghost">Regras</button>
+      <button id="btnQuit" class="ghost">Sair</button>
+    </div>
+  </header>
+
+  <main>
+    <aside class="left">
+      <div id="cubeView" title="Arrasta para rodar o cubo">
+        <div id="cube"></div>
+      </div>
+      <div class="facebar" id="faceBar"></div>
+      <p class="hint small">Arrasta para rodar. Clica numa face ou casa para a abrir à direita.</p>
+      <div class="legend">
+        <span><i class="sw core"></i> Núcleo +6</span>
+        <span><i class="sw anchor"></i> Âncora +3</span>
+        <span><i class="sw fold"></i> Dobra +4</span>
+        <span>Face nova +5</span>
+      </div>
+    </aside>
+
+    <section class="center">
+      <div class="boardhead">
+        <h2 id="faceTitle"></h2>
+        <span id="hoverInfo" class="hint"></span>
+      </div>
+      <div id="board"></div>
+    </section>
+
+    <aside class="right">
+      <div class="panel">
+        <h3>Jogada</h3>
+        <div id="preview" class="preview"></div>
+      </div>
+      <div class="panel grow">
+        <h3>Histórico</h3>
+        <ol id="history" class="history"></ol>
+      </div>
+    </aside>
+  </main>
+
+  <footer>
+    <div class="turninfo" id="turnInfo"></div>
+    <div id="rack" class="rack"></div>
+    <div class="actions">
+      <button id="btnPlay" class="primary">Confirmar</button>
+      <button id="btnRecall" title="Recolher as letras colocadas (Esc)">Recolher</button>
+      <button id="btnShuffle" title="Baralhar o rack">Baralhar</button>
+      <button id="btnDir" title="Mudar sentido da escrita (Espaço)">→ Horizontal</button>
+      <button id="btnExchange">Trocar</button>
+      <button id="btnPass">Passar</button>
+      <button id="btnChallenge" class="warn" hidden>Contestar</button>
+    </div>
+  </footer>
+</section>
+
+<!-- ===================== OVERLAYS ===================== -->
+<div id="handoff" class="overlay" hidden>
+  <div class="card">
+    <h2 id="handoffTitle"></h2>
+    <p id="handoffMsg"></p>
+    <button id="btnReveal" class="primary">Mostrar as minhas letras</button>
+  </div>
+</div>
+
+<div id="waiting" class="overlay" hidden>
+  <div class="card">
+    <h2>Sala criada</h2>
+    <p>Dá este código ao teu amigo:</p>
+    <div id="roomCode" class="bigcode"></div>
+    <p id="waitingMsg" class="hint">À espera do segundo jogador…</p>
+    <button id="btnCancelRoom">Cancelar</button>
+  </div>
+</div>
+
+<div id="gameover" class="overlay" hidden>
+  <div class="card">
+    <h2 id="goTitle"></h2>
+    <p id="goReason" class="hint"></p>
+    <div id="goScores"></div>
+    <button id="btnNew" class="primary">Nova partida</button>
+    <button id="btnCloseGo">Ver tabuleiro</button>
+  </div>
+</div>
+
+<div id="rules" class="overlay" hidden>
+  <div class="card wide">
+    <h2>Como se joga</h2>
+    <ul>
+      <li>O cubo tem 6 faces de 15×15 casas. Cada jogador tem um rack de 8 letras tiradas do cesto.</li>
+      <li>Coloca letras numa linha reta: <b>da esquerda para a direita</b> ou <b>de cima para baixo</b>.</li>
+      <li>Ao chegar a uma borda, a palavra pode continuar na face vizinha (<b>no máximo uma dobra</b>). Junto às bordas, a vista mostra 3 casas da face vizinha, já na orientação certa.</li>
+      <li>A primeira palavra pode ir para qualquer lado. As seguintes têm de tocar numa letra que já esteja no cubo.</li>
+      <li>Todas as palavras formadas (incluindo as cruzadas) têm de existir no dicionário.</li>
+      <li><b>Pontos:</b> cada letra vale 1 (ou tabela ponderada), mais +4 por palavra que dobra uma aresta, +6 no núcleo central (8,8) de cada face, +3 em cada âncora, e +5 pela primeira palavra numa face vazia.</li>
+      <li>Podes trocar até 4 letras ou passar a vez. A partida acaba quando o cesto e um rack ficam vazios, após 4 turnos seguidos sem palavras, ou quando se atinge o limite de pontos/rondas.</li>
+      <li><b>Modo desafio:</b> as jogadas são aceites sem verificação. O adversário pode contestar a última jogada antes de jogar: se a palavra não existir, a jogada é anulada; se existir, quem contestou perde a vez.</li>
+    </ul>
+    <h3>Controlos</h3>
+    <ul>
+      <li>Arrasta uma letra do rack para uma casa, ou clica na letra e depois na casa.</li>
+      <li>Ou clica numa casa e escreve no teclado: o cursor avança e dobra as arestas sozinho. <kbd>Espaço</kbd> muda o sentido, <kbd>⌫</kbd> apaga, <kbd>Enter</kbd> confirma, <kbd>Esc</kbd> recolhe.</li>
+      <li>Clica numa letra tua já colocada para a devolver ao rack.</li>
+      <li>Passa o rato por uma casa para ver a linha e a coluna completas à volta do cubo.</li>
+    </ul>
+    <button id="btnCloseRules" class="primary">Fechar</button>
+  </div>
+</div>
+
+<div id="toast" class="toast" hidden></div>
+
+<script src="https://unpkg.com/peerjs@1.5.4/dist/peerjs.min.js"></script>
+<script src="js/words.js"></script>
+<script src="js/cube.js"></script>
+<script src="js/engine.js"></script>
+<script src="js/net.js"></script>
+<script src="js/app.js"></script>
+</body>
+</html>
